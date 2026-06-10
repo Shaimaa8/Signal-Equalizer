@@ -1,0 +1,12 @@
+{
+  "mode": "musical",
+  "wavelet": "coif3",
+  "bands": [
+    { "label": "Bass Guitar", "gain": 1, "ranges": [{"lo": 30,   "hi": 120}]   },
+    { "label": "Drums",       "gain": 1, "ranges": [{"lo": 120,  "hi": 300}]   },
+    { "label": "Piano",       "gain": 1, "ranges": [{"lo": 300,  "hi": 800}]   },
+    { "label": "Violin",      "gain": 1, "ranges": [{"lo": 800,  "hi": 3000}]  },
+    { "label": "Vocals",      "gain": 1, "ranges": [{"lo": 3000, "hi": 6000}]  },
+    { "label": "Hi-Hat",      "gain": 1, "ranges": [{"lo": 6000, "hi": 15000}] }
+  ]
+}

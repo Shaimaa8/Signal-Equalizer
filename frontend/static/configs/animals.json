@@ -1,0 +1,14 @@
+{
+  "mode": "animals",
+  "wavelet": "haar",
+  "bands": [
+    { "label": "Elephant",  "gain": 1, "ranges": [{"lo": 10,   "hi": 80}]   },
+    { "label": "Frog Croak","gain": 1, "ranges": [{"lo": 150,  "hi": 350}]  },
+    { "label": "Lion Roar", "gain": 1, "ranges": [{"lo": 50,   "hi": 150}]  },
+    { "label": "Wolf Howl", "gain": 1, "ranges": [{"lo": 300,  "hi": 600}]  },
+    { "label": "Dog Bark",  "gain": 1, "ranges": [{"lo": 500,  "hi": 1000}] },
+    { "label": "Sheep Baa", "gain": 1, "ranges": [{"lo": 400,  "hi": 700}]  },
+    { "label": "Cat Meow",  "gain": 1, "ranges": [{"lo": 800,  "hi": 1500}] },
+    { "label": "Bird Chirp","gain": 1, "ranges": [{"lo": 3000, "hi": 7000}] }
+  ]
+}

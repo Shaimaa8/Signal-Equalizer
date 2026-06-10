@@ -1,0 +1,9 @@
+{
+  "mode": "generic",
+  "wavelet": "fourier",
+  "bands": [
+    { "label": "Low",  "gain": 1, "ranges": [{"lo": 20,   "hi": 300}]   },
+    { "label": "Mid",  "gain": 1, "ranges": [{"lo": 300,  "hi": 4000}]  },
+    { "label": "High", "gain": 1, "ranges": [{"lo": 4000, "hi": 20000}] }
+  ]
+}

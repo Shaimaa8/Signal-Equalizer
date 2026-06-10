@@ -1,0 +1,12 @@
+{
+  "mode": "voices",
+  "wavelet": "db4",
+  "bands": [
+    { "label": "Male Deep",    "gain": 1, "ranges": [{"lo": 80,   "hi": 140}]  },
+    { "label": "Male Mid",     "gain": 1, "ranges": [{"lo": 140,  "hi": 220}]  },
+    { "label": "Female Old",   "gain": 1, "ranges": [{"lo": 220,  "hi": 350}]  },
+    { "label": "Female Young", "gain": 1, "ranges": [{"lo": 350,  "hi": 700}]  },
+    { "label": "Child Voice",  "gain": 1, "ranges": [{"lo": 700,  "hi": 2000}] },
+    { "label": "Sibilance",    "gain": 1, "ranges": [{"lo": 5000, "hi": 8500}] }
+  ]
+}

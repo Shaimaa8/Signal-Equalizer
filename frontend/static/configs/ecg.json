@@ -1,0 +1,11 @@
+{
+  "mode": "ecg",
+  "sampleRate": 250,
+  "wavelet": "sym4",
+  "bands": [
+    { "label": "Normal Rhythm", "gain": 1, "ranges": [{"lo": 0.8, "hi": 1.8}] },
+    { "label": "AFib",          "gain": 1, "ranges": [{"lo": 4.5, "hi": 8.5}] },
+    { "label": "VTach",         "gain": 1, "ranges": [{"lo": 2.5, "hi": 6.5}] },
+    { "label": "Bradycardia",   "gain": 1, "ranges": [{"lo": 0.3, "hi": 0.9}] }
+  ]
+}

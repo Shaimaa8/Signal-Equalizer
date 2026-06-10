@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>EQ Studio</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<link rel="stylesheet" href="/static/css/style.css"></head>
+<body class="generic-theme">
+<div id="particles-container"></div>
+<div class="bg-grid"></div>
+<div class="bg-glow-1"></div>
+<div class="bg-glow-2"></div>
+<div id="loadingOverlay" class="loading-overlay"><div class="loader-ring"></div></div>
+
+<div class="main-container">
+
+  <!-- ══ HEADER ══ -->
+  <header class="app-header">
+    <div class="header-left">
+      <div class="app-logo">
+        <span class="logo-icon">⚡</span>
+        <span class="app-title">EQ STUDIO</span>
+      </div>
+      <div class="status-pills">
+        <span class="pill active" id="sPillSR">SR: —</span>
+        <span class="pill"    id="sPillDur">DUR: —</span>
+        <span class="pill"    id="sPillN">N: —</span>
+        <span class="pill active" id="sPillMode">Generic</span>
+        <span class="pill"    id="sPillWav">FFT</span>
+      </div>
+    </div>
+    <div class="header-right">
+      <select class="hdr-select" id="modeSelect" onchange="switchMode(this.value)">
+        <option value="generic">⚙ Generic Mode</option>
+        <option value="musical">🎵 Musical Instruments</option>
+        <option value="animals">🦁 Animal Sounds</option>
+        <option value="voices">🎤 Human Voices</option>
+        <option value="ecg">❤ ECG Abnormalities</option>
+      </select>
+      <select class="hdr-select" id="waveletSelect" onchange="onWaveletChange()">
+        <option value="fourier">Fourier FFT</option>
+        <option value="haar">Haar Wavelet</option>
+        <option value="db4">Daubechies-4</option>
+        <option value="sym4">Symlet-4</option>
+      </select>
+      <span id="waveletReason" style="display:none;font-size:0.62rem;color:var(--accent);max-width:200px;line-height:1.3;opacity:0.85"></span>
+      <button class="btn-compare" onclick="runWaveletCompare()">⚖ Compare Wavelets</button>
+      <label class="scale-toggle-wrap">
+        <span class="tog-label">LINEAR</span>
+        <label class="tog">
+          <input type="checkbox" id="scaleToggle" onchange="toggleScale()">
+          <span class="tog-track"></span>
+        </label>
+        <span class="tog-label">AUDIOGRAM</span>
+      </label>
+    </div>
+  </header>
+
+  <!-- ══ ROW 1: Upload + EQ ══ -->
+  <div class="row-grid two-col">
+
+    <!-- Signal Input -->
+    <div class="panel">
+      <div class="panel-title">📂 Signal Input</div>
+      <div class="upload-zone" id="uploadZone"
+           onclick="document.getElementById('fileInput').click()"
+           ondragover="event.preventDefault();this.classList.add('drag-over')"
+           ondragleave="this.classList.remove('drag-over')"
+           ondrop="handleDrop(event)">
+        <input type="file" id="fileInput" accept=".wav,.mp3,.m4a,.ogg,.flac,.csv,.txt" style="display:none" onchange="uploadFile(this)"/>
+        <div class="upload-icon">🎧</div>
+        <div class="upload-text">DRAG & DROP or CLICK TO LOAD</div>
+        <div class="upload-sub">.wav · .mp3 · .m4a · .csv · .txt</div>
+        <div class="upload-filename" id="fileName">No file loaded</div>
+      </div>
+      <div class="btn-row" style="margin-top:10px">
+        <button class="btn-fuchsia" onclick="loadSynthetic()">⚡ Synthetic</button>
+        <button class="btn-outline"  onclick="saveSettings()">💾 Save Settings</button>
+        <button class="btn-outline"  onclick="document.getElementById('sfi').click()">📂 Load Settings</button>
+        <input type="file" id="sfi" style="display:none" accept=".json" onchange="loadSettings(this)"/>
+      </div>
+      <div id="wavComparePanel" style="display:none;margin-top:10px"></div>
+    </div>
+
+    <!-- Equalizer -->
+    <div class="panel">
+      <div class="panel-title">🎛 Equalizer
+        <div class="panel-title-actions" id="genericToolbar" style="display:none">
+          <button class="mini-btn" onclick="addGenericBand()">＋ Band</button>
+          <button class="mini-btn" onclick="resetAllGains()">↺ Reset</button>
+        </div>
+        <div class="panel-title-actions" id="presetToolbar">
+          <button class="mini-btn" onclick="resetAllGains()">↺ Reset All</button>
+        </div>
+      </div>
+      <div id="genericBandEditor" style="display:none;max-height:170px;overflow-y:auto;margin-bottom:8px"></div>
+      <div id="eqContainer" class="eq-container"></div>
+    </div>
+
+  </div>
+
+  <!-- ══ ROW 2: Linked Cine Viewers ══ -->
+  <!-- Controls on input side drive BOTH viewers (fully linked) -->
+  <div class="panel" style="margin-bottom:14px">
+    <div class="panel-title">📺 Signal Viewers
+      <span class="link-badge">↔ LINKED</span>
+    </div>
+
+    <!-- Shared controls bar -->
+    <div class="shared-controls">
+      <button class="ctrl-btn" id="playBtn"     onclick="togglePlay()">▶</button>
+      <button class="ctrl-btn"                  onclick="stopPlayback()" title="Stop">⏹</button>
+      <button class="ctrl-btn"                  onclick="resetView()"    title="Reset View">⟳</button>
+      <select class="small-select" id="speedSelect" onchange="setSpeed(this.value)" title="Speed">
+        <option value="0.25">0.25×</option>
+        <option value="0.5">0.5×</option>
+        <option value="1" selected>1×</option>
+        <option value="2">2×</option>
+        <option value="4">4×</option>
+      </select>
+      <span class="ctrl-label">Zoom:</span>
+      <button class="ctrl-btn" onclick="zoomIn()"  title="Zoom In">＋</button>
+      <button class="ctrl-btn" onclick="zoomOut()" title="Zoom Out">－</button>
+      <span class="ctrl-label">Pan:</span>
+      <input class="pan-range" type="range" id="panSlider" min="0" max="100" value="0" oninput="onPanChange()"/>
+      <button class="sound-btn" onclick="playAudio('input')">🔊 Input</button>
+      <button class="sound-btn" onclick="playAudio('output')">🔊 Output</button>
+    </div>
+
+    <!-- Two canvases side by side -->
+    <div class="row-grid two-col" style="gap:10px;margin-top:8px">
+      <div>
+        <div class="sub-label">INPUT SIGNAL</div>
+        <div class="cine-wrap">
+          <canvas id="inputCanvas"  class="cine-canvas"></canvas>
+          <div class="time-cursor"  id="inputCursor"></div>
+        </div>
+      </div>
+      <div>
+        <div class="sub-label">OUTPUT SIGNAL</div>
+        <div class="cine-wrap">
+          <canvas id="outputCanvas" class="cine-canvas"></canvas>
+          <div class="time-cursor"  id="outputCursor"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ ROW 3: Frequency Spectrum ══ -->
+  <div class="panel" style="margin-bottom:14px">
+    <div class="panel-title">📊 Frequency Spectrum
+      <span style="font-size:.58rem;opacity:.4;margin-left:8px">toggle LINEAR / AUDIOGRAM in header</span>
+    </div>
+    <div class="row-grid two-col" style="gap:10px">
+      <div>
+        <div class="sub-label">INPUT SPECTRUM</div>
+        <canvas id="inputSpectrum"  class="spectrum-canvas"></canvas>
+      </div>
+      <div>
+        <div class="sub-label">OUTPUT SPECTRUM</div>
+        <canvas id="outputSpectrum" class="spectrum-canvas"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ ROW 4: Spectrograms ══ -->
+  <div class="panel" style="margin-bottom:14px">
+    <div class="panel-title">🌈 Spectrograms
+      <button class="mini-btn" style="margin-left:auto" onclick="toggleSpectrograms(this)">Hide</button>
+    </div>
+    <div id="spectrogramContent" class="row-grid two-col" style="gap:10px">
+      <div>
+        <div class="sub-label">INPUT SPECTROGRAM</div>
+        <canvas id="inputSpectrogram"  class="spec-canvas"></canvas>
+      </div>
+      <div>
+        <div class="sub-label">OUTPUT SPECTROGRAM</div>
+        <canvas id="outputSpectrogram" class="spec-canvas"></canvas>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /main-container -->
+
+<script src="/static/js/state.js"></script>
+<script src="/static/js/api.js"></script>
+<script src="/static/js/render.js"></script>
+<script src="/static/js/eq.js"></script>
+<script src="/static/js/playback.js"></script>
+<script src="/static/js/app.js"></script>
+<script src="/static/js/ai_panel.js"></script>
+
+</body>
+</html>

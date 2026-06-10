@@ -1,0 +1,3 @@
+Module: https://tfhub.dev/google/yamnet/1
+Download Time: 2026-03-13 16:54:54.572556
+Downloader Hostname: DESKTOP-E0S6923 (PID:22408)
